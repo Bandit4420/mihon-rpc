@@ -92,6 +92,7 @@ Preview the card immediately (no setup needed):
 ```bash
 ./target/release/mihon-rpc init
 # Edit ~/.config/mihon-rpc/config.toml and set discord.client_id = "YOUR_APP_ID"
+# (See config.example.toml for every option explained.)
 
 ./target/release/mihon-rpc auth
 # Headless / Termux:

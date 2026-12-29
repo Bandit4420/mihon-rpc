@@ -1,0 +1,79 @@
+# mihon-rpc example configuration
+# Copy to ~/.config/mihon-rpc/config.toml (or run `mihon-rpc init`)
+
+[discord]
+# Application / Client ID from https://discord.com/developers/applications
+client_id = ""
+# Optional: leave unset when "Public Client" (PKCE) is enabled in Discord OAuth2 settings.
+# client_secret = ""
+# Redirect URI used ONLY once during `mihon-rpc auth`.
+redirect_uri = "http://127.0.0.1:8765/callback"
+# "auto" (default: headless -> gateway fallback -> desktop ipc), "headless", "gateway", "ipc", or "dry-run"
+transport = "auto"
+# Platform reported for headless sessions ("android" or "desktop")
+platform = "android"
+# Refresh interval for Headless Sessions (seconds; sessions expire after 1200s)
+headless_refresh_secs = 600
+# Online status used when transport falls back to "gateway"
+gateway_status = "online"
+
+[presence]
+activity_name = "Reading in Mihon"
+# "watching" (type 3, TV icon + green elapsed timer), "playing" (0), "listening" (2), or "competing" (5)
+activity_type = "watching"
+# Small circular badge image URL or uploaded Discord Rich Presence asset key
+small_image = "https://avatars.githubusercontent.com/u/156513628?s=280&v=4"
+small_text = "Mihon"
+title_author_separator = " — "
+chapter_page_separator = " • "
+persist_timer_per_manga = true
+# Optional clickable button under the presence card
+# button_label = "View on AniList"
+# button_url = ""
+# Used only by optional `mihon-rpc serve` webhook mode (0 = never)
+idle_timeout_secs = 300
+
+[metadata]
+lookup_enabled = true
+cache_size = 128
+timeout_secs = 6
+
+[privacy]
+block_nsfw = true
+blocked_sources = [
+    "nhentai",
+    "e-hentai",
+    "exhentai",
+    "hentai",
+    "hitomi",
+    "imhentai",
+    "pururin",
+]
+blocked_titles = []
+
+[adb]
+enabled = true
+# "auto", "adb", "su" (root on Android/Termux), or "rish" (Shizuku on Android/Termux)
+shell = "auto"
+# "auto" (exact tachiyomi.db -> uiautomator XML fallback), "db", or "ui"
+reader_source = "auto"
+idle_poll_secs = 4
+poll_secs = 3
+# Optional ADB device serial
+# serial = ""
+# true = clear presence as soon as you exit ReaderActivity; false = keep while browsing Mihon
+clear_outside_reader = true
+packages = [
+    "app.mihon",
+    "app.mihon.debug",
+    "app.mihon.foss",
+    "eu.kanade.tachiyomi",
+    "eu.kanade.tachiyomi.sy",
+    "eu.kanade.tachiyomi.j2k",
+    "app.komikku",
+]
+
+# Optional: only used when explicitly running `mihon-rpc serve`
+[server]
+bind = "127.0.0.1:4444"
+# api_key = ""
