@@ -1,0 +1,14 @@
+[Unit]
+Description=Mihon Discord Rich Presence Watcher (zero-localhost, connects only while Mihon is open)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/mihon-rpc watch
+Restart=on-failure
+RestartSec=10
+MemoryMax=32M
+CPUQuota=5%
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+/target
+config.toml
+tokens.json
+*.log
+.DS_Store
