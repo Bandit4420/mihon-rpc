@@ -381,7 +381,15 @@ pub fn parse_ui_dump(
     prev_title: Option<&str>,
     prev_chapter: Option<&str>,
 ) -> Option<ReadingEvent> {
-    let texts = extract_xml_text_nodes(xml);
+    parse_ui_texts(&extract_xml_text_nodes(xml), prev_title, prev_chapter)
+}
+
+/// Same as `parse_ui_dump`, for text already pulled off the screen (Android app).
+pub fn parse_ui_texts(
+    texts: &[String],
+    prev_title: Option<&str>,
+    prev_chapter: Option<&str>,
+) -> Option<ReadingEvent> {
     if texts.is_empty() {
         return None;
     }
@@ -391,7 +399,7 @@ pub fn parse_ui_dump(
     let mut chapter: Option<String> = None;
     let mut title_candidates: Vec<String> = Vec::new();
 
-    for raw in &texts {
+    for raw in texts {
         let s = raw.trim();
         if s.is_empty() {
             continue;

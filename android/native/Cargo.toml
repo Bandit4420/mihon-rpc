@@ -1,0 +1,27 @@
+[package]
+name = "mihon-rpc-android"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "mihon_rpc_android"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+mihon-rpc = { path = "../.." }
+jni = "0.21"
+tokio = { version = "1.42", default-features = false, features = ["rt", "net", "io-util", "time", "sync", "macros"] }
+anyhow = "1.0"
+
+[dev-dependencies]
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+
+# Kept out of the root package so `cargo build` for the CLI is unaffected.
+[workspace]

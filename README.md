@@ -135,6 +135,12 @@ Copy `target/release/mihon-rpc` to `~/.local/bin/mihon-rpc` and install `contrib
 
 If you prefer pushing events from Tasker / MacroDroid / a custom Mihon fork instead of `watch`, the optional HTTP API is still available via `mihon-rpc serve` (`POST /presence`, `POST /clear`, `GET /status`, `GET /health`).
 
+## Android app (experimental)
+
+An installable app built on the same Rust core lives in [`android/`](android/).
+No Termux, ADB or Shizuku: it reads Mihon's reader through an accessibility
+service. It has not been run on a phone yet; see [ANTIGRAVITY.md](ANTIGRAVITY.md).
+
 ## Tests
 
 ```bash

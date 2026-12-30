@@ -192,49 +192,64 @@ async fn listen_for_callback(addr: &str) -> Result<(String, Option<String>)> {
     let listener = TcpListener::bind(addr)
         .await
         .with_context(|| format!("failed to bind OAuth2 callback listener on {addr}"))?;
+    wait_for_callback(listener).await
+}
 
-    let (mut stream, _) = tokio::time::timeout(Duration::from_secs(300), listener.accept())
+/// Waits (5 minutes) for the browser redirect. Browsers may open spare
+/// connections or ask for a favicon, so anything without `code`/`error` is skipped.
+pub async fn wait_for_callback(listener: TcpListener) -> Result<(String, Option<String>)> {
+    tokio::time::timeout(Duration::from_secs(300), accept_callback(listener))
         .await
-        .context("timed out waiting for OAuth2 callback (5 minutes)")??;
+        .context("timed out waiting for OAuth2 callback (5 minutes)")?
+}
 
-    let mut buf = [0u8; 4096];
-    let n = stream.read(&mut buf).await?;
-    let req = String::from_utf8_lossy(&buf[..n]);
-    let target = req
-        .lines()
-        .next()
-        .and_then(|l| l.split_whitespace().nth(1))
-        .unwrap_or("/");
+async fn accept_callback(listener: TcpListener) -> Result<(String, Option<String>)> {
+    loop {
+        let (mut stream, _) = listener.accept().await?;
+        let mut buf = [0u8; 4096];
+        let read = tokio::time::timeout(Duration::from_secs(5), stream.read(&mut buf)).await;
+        let n = match read {
+            Ok(Ok(n)) => n,
+            _ => continue,
+        };
+        let req = String::from_utf8_lossy(&buf[..n]);
+        let target = req
+            .lines()
+            .next()
+            .and_then(|l| l.split_whitespace().nth(1))
+            .unwrap_or("/");
 
-    let query = target.split_once('?').map(|(_, q)| q).unwrap_or("");
-    let (code, state, error) = parse_query(query);
+        let query = target.split_once('?').map(|(_, q)| q).unwrap_or("");
+        let (code, state, error) = parse_query(query);
 
-    let (status_line, body) = if code.is_some() {
-        (
-            "HTTP/1.1 200 OK",
-            "<html><body style='font-family:sans-serif;text-align:center;padding:3rem;background:#1e1f22;color:#f2f3f5'>\
-             <h2>mihon-rpc authorized</h2><p>You can close this tab and return to your terminal.</p></body></html>",
-        )
-    } else {
-        (
-            "HTTP/1.1 400 Bad Request",
-            "<html><body style='font-family:sans-serif;text-align:center;padding:3rem;background:#1e1f22;color:#f2f3f5'>\
-             <h2>Authorization failed</h2><p>Check the terminal for details.</p></body></html>",
-        )
-    };
+        let (status_line, body) = if code.is_some() {
+            (
+                "HTTP/1.1 200 OK",
+                "<html><body style='font-family:sans-serif;text-align:center;padding:3rem;background:#1e1f22;color:#f2f3f5'>\
+                 <h2>mihon-rpc authorized</h2><p>You can close this tab and go back.</p></body></html>",
+            )
+        } else {
+            (
+                "HTTP/1.1 400 Bad Request",
+                "<html><body style='font-family:sans-serif;text-align:center;padding:3rem;background:#1e1f22;color:#f2f3f5'>\
+                 <h2>Authorization failed</h2></body></html>",
+            )
+        };
 
-    let resp = format!(
-        "{status_line}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    );
-    let _ = stream.write_all(resp.as_bytes()).await;
-    let _ = stream.shutdown().await;
+        let resp = format!(
+            "{status_line}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        let _ = stream.write_all(resp.as_bytes()).await;
+        let _ = stream.shutdown().await;
 
-    if let Some(err) = error {
-        bail!("Discord returned OAuth2 error: {err}");
+        if let Some(err) = error {
+            bail!("Discord returned OAuth2 error: {err}");
+        }
+        if let Some(code) = code {
+            return Ok((code, state));
+        }
     }
-    let code = code.context("missing `code` parameter in OAuth2 callback")?;
-    Ok((code, state))
 }
 
 fn parse_query(query: &str) -> (Option<String>, Option<String>, Option<String>) {
@@ -254,7 +269,7 @@ fn parse_query(query: &str) -> (Option<String>, Option<String>, Option<String>) 
     (code, state, error)
 }
 
-fn extract_code_from_input(input: &str) -> Result<(String, Option<String>)> {
+pub fn extract_code_from_input(input: &str) -> Result<(String, Option<String>)> {
     if input.is_empty() {
         bail!("empty OAuth2 code input");
     }

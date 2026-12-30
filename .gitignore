@@ -3,3 +3,6 @@ config.toml
 tokens.json
 *.log
 .DS_Store
+android/build/
+android/native/target/
+*.keystore

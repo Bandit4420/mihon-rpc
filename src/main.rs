@@ -1,31 +1,20 @@
-mod adb;
-mod auth;
-mod config;
-mod discord;
-mod metadata;
-mod presence;
-mod reader_source;
-mod server;
-mod util;
-mod watch;
-
 use std::path::PathBuf;
 use std::time::Duration;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 
-use crate::auth::run_oauth_login;
-use crate::config::{
+use mihon_rpc::auth::run_oauth_login;
+use mihon_rpc::config::{
     default_config_path, load_config, load_tokens, tokens_path, write_default_config,
     ReaderSourceMode, ShellBackend, TransportKind,
 };
-use crate::discord::Transport;
-use crate::metadata::MetadataResolver;
-use crate::presence::{blocked_reason, build_activity, render_card_preview, ReadingEvent};
-use crate::server::run_server;
-use crate::util::{now_millis, now_secs};
-use crate::watch::run_watch;
+use mihon_rpc::discord::Transport;
+use mihon_rpc::metadata::MetadataResolver;
+use mihon_rpc::presence::{blocked_reason, build_activity, render_card_preview, ReadingEvent};
+use mihon_rpc::server::run_server;
+use mihon_rpc::util::{now_millis, now_secs};
+use mihon_rpc::watch::run_watch;
 
 #[derive(Parser)]
 #[command(
@@ -372,7 +361,7 @@ async fn main() -> Result<()> {
                     println!("OAuth2:      not authorized (run `mihon-rpc auth`, or uses desktop IPC fallback)");
                 }
             }
-            match crate::reader_source::ShellRunner::detect(&cfg.adb).await {
+            match mihon_rpc::reader_source::ShellRunner::detect(&cfg.adb).await {
                 Some(r) => println!("Device link: ready via `{}`", r.backend().as_str()),
                 None => println!("Device link: no device detected (connect ADB, Shizuku `rish`, or root `su`)"),
             }
