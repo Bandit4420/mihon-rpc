@@ -1,8 +1,8 @@
 # Handoff: finish the mihon-rpc Android app
 
 You are continuing an Android app built on the existing Rust code. Read this
-whole file first. What to work on next, and in what
-order, is in [ROADMAP.md](ROADMAP.md). Fix things in the order below, and keep the CLI working.
+whole file first. What to work on next, and in what order, is in
+[ROADMAP.md](ROADMAP.md). Keep the CLI working.
 
 ## What exists
 
