@@ -24,21 +24,20 @@ whole file first. Fix things in the order below, and keep the CLI working.
 - Java and resources compile and package against the **API 23** `android.jar`
   with `SKIP_NATIVE=1`.
 
-## NOT verified (nothing has run on Android)
+- The "Android APK" GitHub Actions workflow passes: the Rust cross-compiles for
+  arm64 and armv7, and the signed APK is uploaded as `mihon-rpc-apk`.
 
-- Cross-compiling the Rust for Android (no NDK was available).
-- `d8` and the API 34 build (the local test used `dx`).
-- The GitHub Actions workflow.
-- The app on a phone, the accessibility reading, and any real Discord call.
+## NOT verified (nothing has run on a phone)
+
+- Installing and launching the app, including loading the native library.
+- The accessibility reading, login, and any real Discord call.
 
 Do not describe any of these as working until you have run them.
 
-## Task 1: get a green APK build
+## Task 1: get a green APK build (DONE)
 
-Push to a branch named `android-app`, or run the "Android APK" workflow by
-hand once it is on `main`. Fix whatever fails. Likely spots: NDK linking of
-`ring`, `build.sh` tool paths, the `cargo ndk` flags.
-Done when: the `mihon-rpc-apk` artifact contains `lib/arm64-v8a/libmihon_rpc_android.so`.
+The first run on the `android-app` branch passed. Download the artifact from
+the repo's Actions tab.
 
 ## Task 2: stable signing key
 
